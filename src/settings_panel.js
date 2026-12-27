@@ -76,6 +76,36 @@ module.exports = _ => {
             <div class="settings-divider"></div>
             <div class="settings-row">
               <div class="settings-label">
+                Animated emotes
+              </div>
+              <div class="settings-input-container emote-mode">
+                <button data-b-value="full" class="tw-align-items-center tw-full-width tw-align-middle tw-border-bottom-left-radius-medium tw-border-bottom-right-radius-medium tw-border-top-left-radius-medium tw-border-top-right-radius-medium tw-core-button tw-inline-flex tw-interactive tw-justify-content-center tw-overflow-hidden tw-relative">
+                  <div class="tw-align-items-center tw-core-button-label tw-flex tw-flex-grow-0">
+                    <div data-a-target="tw-core-button-label-text" class="tw-flex-grow-0">
+                      Full
+                    </div>
+                  </div>
+                </button>
+                <button data-b-value="eco" class="tw-align-items-center tw-full-width tw-align-middle tw-border-bottom-left-radius-medium tw-border-bottom-right-radius-medium tw-border-top-left-radius-medium tw-border-top-right-radius-medium tw-core-button tw-inline-flex tw-interactive tw-justify-content-center tw-overflow-hidden tw-relative">
+                  <div class="tw-align-items-center tw-core-button-label tw-flex tw-flex-grow-0">
+                    <div data-a-target="tw-core-button-label-text" class="tw-flex-grow-0">
+                      Eco
+                    </div>
+                  </div>
+                </button>
+                <button data-b-value="static" class="tw-align-items-center tw-full-width tw-align-middle tw-border-bottom-left-radius-medium tw-border-bottom-right-radius-medium tw-border-top-left-radius-medium tw-border-top-right-radius-medium tw-core-button tw-inline-flex tw-interactive tw-justify-content-center tw-overflow-hidden tw-relative">
+                  <div class="tw-align-items-center tw-core-button-label tw-flex tw-flex-grow-0">
+                    <div data-a-target="tw-core-button-label-text" class="tw-flex-grow-0">
+                      Static
+                    </div>
+                  </div>
+                </button>
+                <div class="settings-tip">Eco and Static trade emote quality for even lower CPU usage</div>
+              </div>
+            </div>
+            <div class="settings-divider"></div>
+            <div class="settings-row">
+              <div class="settings-label">
                 Auto claim channel points
               </div>
               <div class="settings-input-container autoclaim-toggle">
@@ -258,6 +288,7 @@ module.exports = _ => {
           timestamp: currentButton('.timestamp-toggle')
         }),
         onAutoclaimChange = _ => applyAutoclaim(currentButton('.autoclaim-toggle')),
+        onEmoteModeChange = _ => applyEmoteMode(currentButton('.emote-mode')),
         fontColorPicker = createColorPicker(panel.querySelector('.font-color-picker'), onFontChange),
         fontOutlineColorPicker = createColorPicker(panel.querySelector('.font-outline-color-picker'), onFontChange),
         fontFamilyPicker = panel.querySelector('.font-family-picker'),
@@ -272,7 +303,11 @@ module.exports = _ => {
           for (const coord of ['left', 'right', 'top', 'bottom'])
             chatContainer.style[coord] = style[coord]
         },
-        applyAutoclaim = stringifiedValue => window._TCO.autoClaimManager[stringifiedValue === 'true' ? 'start' : 'stop']()
+        applyAutoclaim = stringifiedValue => window._TCO.autoClaimManager[stringifiedValue === 'true' ? 'start' : 'stop'](),
+        applyEmoteMode = emoteMode => {
+          if (window._TCO.emoteOptimizer)
+            window._TCO.emoteOptimizer.setMode(emoteMode)
+        }
 
   whenSizeChanged(chatModel, _ => {
     const minX = Math.min(Math.max(chatModel.offsetLeft, 0), viewportModel.clientWidth),
@@ -293,6 +328,7 @@ module.exports = _ => {
         usernameButtons = panel.querySelectorAll('.username-toggle button'),
         timestampButtons = panel.querySelectorAll('.timestamp-toggle button'),
         autoclaimButtons = panel.querySelectorAll('.autoclaim-toggle button'),
+        emoteModeButtons = panel.querySelectorAll('.emote-mode button'),
         enableSelectedButton = (selected, buttons, onChange) => {
           const currentValue = selected.getAttribute('data-b-value')
           for (const b of buttons) {
@@ -313,6 +349,8 @@ module.exports = _ => {
     b.onclick = _ => enableSelectedButton(b, timestampButtons, onToggleChange)
   for (const b of autoclaimButtons)
     b.onclick = _ => enableSelectedButton(b, autoclaimButtons, onAutoclaimChange)
+  for (const b of emoteModeButtons)
+    b.onclick = _ => enableSelectedButton(b, emoteModeButtons, onEmoteModeChange)
 
   fontFamilyPicker.onchange = onFontChange
 
@@ -334,6 +372,7 @@ module.exports = _ => {
       'font-family': fontFamilyPicker.value,
       'font-size': `${ fontSizePicker.value }px`
     }, STYLE_ATTRS.FONT))
+    setSettings('animatedEmotes', currentButton('.emote-mode'))
   }
 
   const rollbackToSettings = settings => {
@@ -342,6 +381,7 @@ module.exports = _ => {
     applyFont(settingsToStyle(settings.font, STYLE_ATTRS.FONT))
     applyToggles(settingsToStyle(settings.toggles, STYLE_ATTRS.TOGGLES))
     applyAutoclaim(settingsToStyle(settings.toggles, STYLE_ATTRS.TOGGLES).autoclaim)
+    applyEmoteMode(settings.animatedEmotes)
   }
 
   const initInputs = settings => {
@@ -350,6 +390,7 @@ module.exports = _ => {
     enableSelectedButton(panel.querySelector(`.username-toggle button[data-b-value="${ settingsToStyle(settings.toggles, STYLE_ATTRS.TOGGLES).username }"]`), usernameButtons)
     enableSelectedButton(panel.querySelector(`.timestamp-toggle button[data-b-value="${ settingsToStyle(settings.toggles, STYLE_ATTRS.TOGGLES).timestamp }"]`), timestampButtons)
     enableSelectedButton(panel.querySelector(`.autoclaim-toggle button[data-b-value="${ settingsToStyle(settings.toggles, STYLE_ATTRS.TOGGLES).autoclaim }"]`), autoclaimButtons)
+    enableSelectedButton(panel.querySelector(`.emote-mode button[data-b-value="${ settings.animatedEmotes }"]`), emoteModeButtons)
     fontFamilyPicker.value = fontSettings['font-family']
     fontSizePicker.value = parseFloat(fontSettings['font-size'])
     fontColorPicker.setColor(fontSettings['color'])

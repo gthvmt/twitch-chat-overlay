@@ -78,21 +78,54 @@ module.exports = (element, container, anchor, { onDragEnd, excludedElements, onD
 
   onDrag = onDrag || (() => {})
   onDragEnd = onDragEnd || (() => {})
-  container.addEventListener("touchstart", dragStart.bind(this, dragState))
-  container.addEventListener("mousedown", dragStart.bind(this, dragState))
-  container.addEventListener("touchmove", drag.bind(this, dragState, onDrag))
-  container.addEventListener("mousemove", drag.bind(this, dragState, onDrag))
-  container.addEventListener("touchend", dragEnd.bind(this, dragState, onDragEnd))
-  container.addEventListener("mouseup", dragEnd.bind(this, dragState, onDragEnd))
 
-  whenOutOfBounds = e => {
+  const onMove = e => drag(dragState, onDrag, e)
+  const onEnd = e => {
+    dragEnd(dragState, onDragEnd, e)
+    detachActiveListeners()
+  }
+  const onOutOfBounds = e => {
+    if (!dragState.active)
+      return
     drag(dragState, onDrag, e)
     dragEnd(dragState, onDragEnd, e)
+    detachActiveListeners()
   }
-  document.body.addEventListener("touchstart", whenOutOfBounds)
-  document.body.addEventListener("mousedown", whenOutOfBounds)
-  document.body.addEventListener("touchmove", whenOutOfBounds)
-  document.body.addEventListener("mousemove", whenOutOfBounds)
-  document.body.addEventListener("touchend", whenOutOfBounds)
-  document.body.addEventListener("mouseup", whenOutOfBounds)
+
+  const attachActiveListeners = () => {
+    container.addEventListener("touchmove", onMove)
+    container.addEventListener("mousemove", onMove)
+    container.addEventListener("touchend", onEnd)
+    container.addEventListener("mouseup", onEnd)
+    document.body.addEventListener("touchmove", onOutOfBounds)
+    document.body.addEventListener("mousemove", onOutOfBounds)
+    document.body.addEventListener("touchend", onOutOfBounds)
+    document.body.addEventListener("mouseup", onOutOfBounds)
+  }
+
+  const detachActiveListeners = () => {
+    container.removeEventListener("touchmove", onMove)
+    container.removeEventListener("mousemove", onMove)
+    container.removeEventListener("touchend", onEnd)
+    container.removeEventListener("mouseup", onEnd)
+    document.body.removeEventListener("touchmove", onOutOfBounds)
+    document.body.removeEventListener("mousemove", onOutOfBounds)
+    document.body.removeEventListener("touchend", onOutOfBounds)
+    document.body.removeEventListener("mouseup", onOutOfBounds)
+  }
+
+  const onStart = e => {
+    dragStart(dragState, e)
+    if (dragState.active)
+      attachActiveListeners()
+  }
+
+  container.addEventListener("touchstart", onStart)
+  container.addEventListener("mousedown", onStart)
+
+  return () => {
+    detachActiveListeners()
+    container.removeEventListener("touchstart", onStart)
+    container.removeEventListener("mousedown", onStart)
+  }
 }

@@ -1,3 +1,7 @@
+.anu-chat-overlay-active.anu-chat-overlay-fullscreen .right-column {
+  visibility: hidden;
+}
+
 body.dragging-chat {
   user-select: none;
 }

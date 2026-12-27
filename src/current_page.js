@@ -52,7 +52,9 @@ const isRightColumnClosed = () => {
 }
 
 const openAndCloseRightColumn = () => {
-  rightColumnToggle = document.querySelector('[data-a-target="right-column__toggle-collapse-btn"]')
+  const rightColumnToggle = document.querySelector('[data-a-target="right-column__toggle-collapse-btn"]')
+  if (!rightColumnToggle)
+    return
   rightColumnToggle.click()
   setTimeout(function() {
     rightColumnToggle.click()
