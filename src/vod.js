@@ -15,6 +15,8 @@ const enable = _ => addClass(document.body, 'anu-chat-overlay-active')
 
 const disable = _ => removeClass(document.body, 'anu-chat-overlay-active')
 
+require('./hotkeys').setupHotkey()
+
 const attachTo = (element, newParent) => {
   element.parentNode.removeChild(element)
   newParent.append(element)

@@ -25,8 +25,13 @@ const DEFAULT_SETTINGS = {
     username: true,
     autoclaim: false,
     timestamp: true
-  }, STYLE_ATTRS.TOGGLES)
+  }, STYLE_ATTRS.TOGGLES),
+  autoHiddenChat: 'false',
+  hiddenChatOverlay: 'false'
 }
+
+/* settings that never fall back to the last used stream's value */
+const PER_STREAM_SETTINGS = ['hiddenChatOverlay']
 
 const DEFAULT_GLOBAL_SETTINGS = {
   forceVod: 'false'
@@ -63,7 +68,7 @@ const getSettings = async _ => {
   const storedSettings = (await new Promise(r => chrome.storage.sync.get(['default', window._TCO.currentStream], r))) || {}
   window._TCO.currentSettings = {}
   for (const s in DEFAULT_SETTINGS)
-    window._TCO.currentSettings[s] = (storedSettings[window._TCO.currentStream] || {})[s] || (storedSettings.default || {})[s] || DEFAULT_SETTINGS[s]
+    window._TCO.currentSettings[s] = (storedSettings[window._TCO.currentStream] || {})[s] || (!PER_STREAM_SETTINGS.includes(s) && (storedSettings.default || {})[s]) || DEFAULT_SETTINGS[s]
   
   /* TEMP fix for old settings with toggle = "true" */
   const bool_toggles = window._TCO.currentSettings.toggles.split('_')

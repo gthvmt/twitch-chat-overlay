@@ -20,6 +20,8 @@ let enabled,
     chatContainer,
     iframe
 
+require('./hotkeys').setupHotkey()
+
 const init = async currentStream => {
   if (inVOD())
     return
