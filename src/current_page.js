@@ -32,7 +32,7 @@ const getCurrentVOD = _ => {
 }
 
 const getStreamFromVOD = _ => {
-  if (forcedVOD() && !(window._TCO.currentVOD || '').match(/^[0-9]+$/))
+  if (forcedVOD() && !isRealVOD())
     return streamFromUrl(window.location.href)
   return new Promise(r => {
     const interval = setInterval(_ => {
