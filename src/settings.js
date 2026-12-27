@@ -25,7 +25,8 @@ const DEFAULT_SETTINGS = {
     username: true,
     autoclaim: false,
     timestamp: true
-  }, STYLE_ATTRS.TOGGLES)
+  }, STYLE_ATTRS.TOGGLES),
+  animatedEmotes: 'full'
 }
 
 const DEFAULT_GLOBAL_SETTINGS = {

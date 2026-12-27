@@ -88,6 +88,27 @@ const attachBaseStyle = element => {
   .anu-chat-overlay-inner:not(.hovered) .chat-list--default .chat-line__message .tw-elevation-1 .tw-c-background-base {
     background-color: rgba(0, 0, 0, 0) !important;
   }
+
+  /* remember the rendered size so culled messages keep their exact height */
+  .anu-chat-overlay-inner .chat-line__message,
+  .anu-chat-overlay-inner .seventv-message,
+  .anu-chat-overlay-inner .vod-message {
+    contain-intrinsic-size: auto 300px auto 28px;
+  }
+
+  /* see offscreen_culler.js */
+  .anu-chat-overlay-inner:not(.hovered) [data-tco-offscreen] {
+    content-visibility: hidden;
+  }
+
+  /* opt-in emote modes only */
+  .anu-chat-overlay-inner.tco-reduced-emotes .seventv-chat-emote,
+  .anu-chat-overlay-inner.tco-reduced-emotes .chat-image,
+  .anu-chat-overlay-inner.tco-reduced-emotes .chat-line__message [style*="animation"],
+  .anu-chat-overlay-inner.tco-reduced-emotes .seventv-message [style*="animation"] {
+    animation: none !important;
+    transition: none !important;
+  }
 `
   element.append(style)
   addClass(element, 'anu-chat-overlay-inner')
@@ -100,13 +121,20 @@ const STYLE_ATTRS = {
   TOGGLES: ['username', 'autoclaim', 'timestamp']
 }
 
+const isZeroAlphaColor = v => /rgba\([^,]+,[^,]+,[^,]+,\s*0(?:\.0+)?\s*\)/.test(v || '')
+
 const SETTINGS_TO_STYLE_FN = {
-  'text-shadow': v => `-1px -1px 0 ${ v }, 1px -1px 0 ${ v }, 1px 1px 0 ${ v }, -1px 1px 0 ${ v }`,
+  'text-shadow': v => isZeroAlphaColor(v) ? 'none' : `-1px -1px 0 ${ v }, 1px -1px 0 ${ v }, 1px 1px 0 ${ v }, -1px 1px 0 ${ v }`,
   'background-color': v => `${ v } !important`
 }
 
 const STYLE_TO_SETTINGS_FN = {
-  'text-shadow': v => v.match(/(rgba\([^)]+\))/)[1],
+  'text-shadow': v => {
+    if (!v || v === 'none')
+      return 'rgba(0, 0, 0, 0)'
+    const match = v.match(/(rgba\([^)]+\))/)
+    return match ? match[1] : v
+  },
   'background-color': v => v.replace(' !important', '')
 }
 
@@ -130,6 +158,8 @@ const settingsToStyle = (settings, attrNames, { raw } = { raw: false }) => {
 const styleToSettings = (style, attrNames) => attrNames.map(attr => (STYLE_TO_SETTINGS_FN[attr] || (v => v))(style[attr])).join('_')
 
 const applyStyle = (body, id, selector, style) => {
+  if (!body)
+    return
   const fullId = `tco-style-${ id }`,
         css = `${ selector } {${Object.entries(style).map(([property, value]) => `${ property }: ${ value };`).join('')}}`
   let existingStyleNode = body.querySelector(`style#${ fullId }`)
@@ -142,7 +172,13 @@ const applyStyle = (body, id, selector, style) => {
   existingStyleNode.innerHTML = css
 }
 
-const iframeBody = _ => document.querySelector('.anu-chat-overlay-container .atco-dettached') || document.querySelector('.anu-chat-overlay-container iframe').contentDocument.body
+const iframeBody = _ => {
+  const detached = document.querySelector('.anu-chat-overlay-container .atco-dettached')
+  if (detached)
+    return detached
+  const iframe = document.querySelector('.anu-chat-overlay-container iframe')
+  return iframe && iframe.contentDocument ? iframe.contentDocument.body : null
+}
 
 const applyBackground = backgroundStyle => applyStyle(iframeBody(), 'chatBackground', `
   .anu-chat-overlay-inner:not(.atco-dettached):not(.hovered) .chat-room__content, /* live */

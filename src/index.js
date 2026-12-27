@@ -10,6 +10,7 @@ import makeDraggable from './draggable'
 import makeResizable from './resizable'
 import { inVOD, getCurrentStream } from './current_page'
 import setupAutoClaimManager from './claim_points'
+import optimize from './optimize'
 
 const enable = _ => addClass(document.body, 'anu-chat-overlay-active')
 
@@ -18,7 +19,11 @@ const disable = _ => removeClass(document.body, 'anu-chat-overlay-active')
 let enabled,
     appendTo,
     chatContainer,
-    iframe
+    iframe,
+    themeObserver,
+    cleanupDrag,
+    cleanupResize,
+    stopOptimizations
 
 const init = async currentStream => {
   if (inVOD())
@@ -37,33 +42,42 @@ const init = async currentStream => {
     appendTo = document.createElement('div')
     iframe = createIframe(_ => {
       const mouseEventsContainer = document.querySelector('.video-player__overlay')
-      makeResizable(chatContainer, mouseEventsContainer, iframe)
-      makeDraggable(chatContainer, mouseEventsContainer, chatContainer.querySelector('.header'), {
+      cleanupResize = makeResizable(chatContainer, mouseEventsContainer, iframe)
+      cleanupDrag = makeDraggable(chatContainer, mouseEventsContainer, chatContainer.querySelector('.header'), {
         onDragEnd: _ => setSettings('position', styleToSettings(chatContainer.style, STYLE_ATTRS.POSITION)),
         excludedElements: chatContainer.querySelectorAll('.settings, .settings *')
       })
 
-      attachBaseStyle(iframe.contentDocument.body)
+      const iframeBody = iframe.contentDocument.body
+      attachBaseStyle(iframeBody)
       iframe.style = ''
       removeClass(chatContainer, 'loading')
       const html = document.querySelector('html'),
             iframeHtml = iframe.contentDocument.querySelector('html'),
             darkThemeClass = 'tw-root--theme-dark'
-      whenClassToggled(html, darkThemeClass, _ => {
+      themeObserver = whenClassToggled(html, darkThemeClass, _ => {
         if (hasClass(html, darkThemeClass))
           addClass(iframeHtml, darkThemeClass)
         else
           removeClass(iframeHtml, darkThemeClass)
       })
+
+      stopOptimizations?.()
+      stopOptimizations = optimize(iframeBody)
     })
     
     chatContainer.addEventListener('mouseenter', _ => {
-      const chatList = iframe.contentDocument.body.querySelector('.chat-list--default')
-      if (chatList)
-        chatList.scrollTop = chatList.scrollHeight
+      if (iframe && iframe.contentDocument && iframe.contentDocument.body) {
+        addClass(iframe.contentDocument.body, 'hovered')
+        const chatList = iframe.contentDocument.body.querySelector('.chat-list--default')
+        if (chatList)
+          chatList.scrollTop = chatList.scrollHeight
+      }
     })
-    chatContainer.addEventListener('mouseover', _ => addClass(iframe.contentDocument.body, 'hovered'))
-    chatContainer.addEventListener('mouseout', _ => removeClass(iframe.contentDocument.body, 'hovered'))
+    chatContainer.addEventListener('mouseleave', _ => {
+      if (iframe && iframe.contentDocument && iframe.contentDocument.body)
+        removeClass(iframe.contentDocument.body, 'hovered')
+    })
     chatContainer.append(iframe)
     appendToParent.append(appendTo)
     appendTo.append(chatContainer)
@@ -79,7 +93,9 @@ const init = async currentStream => {
     else
       disable()
   }
-  document.querySelector('.video-player__overlay .player-controls__right-control-group').prepend(toggle)
+  const controls = document.querySelector('.video-player__overlay .player-controls__right-control-group')
+  if (controls)
+    controls.prepend(toggle)
 
   console.log(`Anu Twitch Chat Overlay initialized for ${ currentStream }`)
   window._TCO.initializing = false
@@ -89,12 +105,29 @@ const init = async currentStream => {
 }
 
 const cleanUp = _ => {
+  stopOptimizations?.()
+  stopOptimizations = null
+  if (themeObserver) {
+    themeObserver.disconnect()
+    themeObserver = null
+  }
+  if (cleanupDrag) {
+    cleanupDrag()
+    cleanupDrag = null
+  }
+  if (cleanupResize) {
+    cleanupResize()
+    cleanupResize = null
+  }
   for (const p of document.querySelectorAll('.video-player__overlay .tco-modal'))
     p.remove()
   for (const p of document.querySelectorAll('#anu-chat-overlay-toggle'))
     p.remove()
   if (appendTo) {
     appendTo.remove()
+    appendTo = null
+    chatContainer = null
+    iframe = null
     console.log('Anu Twitch Chat Overlay cleaned up')
   }
 }
@@ -103,6 +136,12 @@ whenElementLoaded(document.body, 'player-controls__right-control-group', async _
   await getGlobalSettings()
   cleanUp()
   await init(getCurrentStream())
+})
+
+/* in fullscreen the player covers the page's own chat, which is a second instance with the same emotes */
+document.addEventListener('fullscreenchange', _ => {
+  const { fullscreenElement } = document
+  document.body.classList.toggle('anu-chat-overlay-fullscreen', Boolean(fullscreenElement && !fullscreenElement.querySelector('.right-column')))
 })
 
 whenUrlChanged(async _ => {

@@ -106,25 +106,63 @@ module.exports = (element, container, innerIframeContainer) => {
           container: container,
           active: false
         }
-        container.addEventListener("touchstart", resizeStart.bind(this, resizeState))
-        container.addEventListener("mousedown", resizeStart.bind(this, resizeState))
-        container.addEventListener("touchmove", resize.bind(this, resizeState))
-        container.addEventListener("mousemove", resize.bind(this, resizeState))
-        if (innerIframeContainer) {
-          innerIframeContainer.contentDocument.body.addEventListener("touchmove", e => resize(resizeState, e, innerIframeContainer))
-          innerIframeContainer.contentDocument.body.addEventListener("mousemove", e => resize(resizeState, e, innerIframeContainer))
-        }
-        container.addEventListener("touchend", resizeEnd.bind(this, resizeState))
-        container.addEventListener("mouseup", resizeEnd.bind(this, resizeState))
 
-        whenOutOfBounds = e => {
-          resize(resizeState, e)
-          resizeEnd(resizeState, e)
-        }
-        document.body.addEventListener("touchstart", whenOutOfBounds)
-        document.body.addEventListener("mousedown", whenOutOfBounds)
-        document.body.addEventListener("touchmove", whenOutOfBounds)
-        document.body.addEventListener("mousemove", whenOutOfBounds)
-        document.body.addEventListener("touchend", whenOutOfBounds)
-        document.body.addEventListener("mouseup", whenOutOfBounds)
+  const onMove = e => resize(resizeState, e)
+  const onIframeMove = e => resize(resizeState, e, innerIframeContainer)
+  const onEnd = e => {
+    resizeEnd(resizeState, e)
+    detachActiveListeners()
+  }
+  const onOutOfBounds = e => {
+    if (!resizeState.active)
+      return
+    resize(resizeState, e)
+    resizeEnd(resizeState, e)
+    detachActiveListeners()
+  }
+
+  const attachActiveListeners = () => {
+    container.addEventListener("touchmove", onMove)
+    container.addEventListener("mousemove", onMove)
+    if (innerIframeContainer && innerIframeContainer.contentDocument && innerIframeContainer.contentDocument.body) {
+      innerIframeContainer.contentDocument.body.addEventListener("touchmove", onIframeMove)
+      innerIframeContainer.contentDocument.body.addEventListener("mousemove", onIframeMove)
+    }
+    container.addEventListener("touchend", onEnd)
+    container.addEventListener("mouseup", onEnd)
+    document.body.addEventListener("touchmove", onOutOfBounds)
+    document.body.addEventListener("mousemove", onOutOfBounds)
+    document.body.addEventListener("touchend", onOutOfBounds)
+    document.body.addEventListener("mouseup", onOutOfBounds)
+  }
+
+  const detachActiveListeners = () => {
+    container.removeEventListener("touchmove", onMove)
+    container.removeEventListener("mousemove", onMove)
+    if (innerIframeContainer && innerIframeContainer.contentDocument && innerIframeContainer.contentDocument.body) {
+      innerIframeContainer.contentDocument.body.removeEventListener("touchmove", onIframeMove)
+      innerIframeContainer.contentDocument.body.removeEventListener("mousemove", onIframeMove)
+    }
+    container.removeEventListener("touchend", onEnd)
+    container.removeEventListener("mouseup", onEnd)
+    document.body.removeEventListener("touchmove", onOutOfBounds)
+    document.body.removeEventListener("mousemove", onOutOfBounds)
+    document.body.removeEventListener("touchend", onOutOfBounds)
+    document.body.removeEventListener("mouseup", onOutOfBounds)
+  }
+
+  const onStart = e => {
+    resizeStart(resizeState, e)
+    if (resizeState.active)
+      attachActiveListeners()
+  }
+
+  container.addEventListener("touchstart", onStart)
+  container.addEventListener("mousedown", onStart)
+
+  return () => {
+    detachActiveListeners()
+    container.removeEventListener("touchstart", onStart)
+    container.removeEventListener("mousedown", onStart)
+  }
 }
