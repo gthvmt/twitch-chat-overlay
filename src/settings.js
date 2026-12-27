@@ -30,7 +30,7 @@ const DEFAULT_SETTINGS = {
 }
 
 const DEFAULT_GLOBAL_SETTINGS = {
-  forceVod: 'false'
+  forceVod: 'true'
 }
 
 const setSettings = (k, v) => {

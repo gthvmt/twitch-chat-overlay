@@ -12,6 +12,8 @@ const { getStreamFromVOD, getCurrentVOD, isRealVOD } = require('./current_page')
 const setupAutoClaimManager = require('./claim_points')
 const optimize = require('./optimize')
 
+const CHAT_SELECTOR = '.chat-room__content, .video-chat__message-list-wrapper'
+
 const enable = _ => addClass(document.body, 'anu-chat-overlay-active')
 
 const disable = _ => removeClass(document.body, 'anu-chat-overlay-active')
@@ -31,7 +33,8 @@ let enabled,
     initialParent,
     cleanupDrag,
     cleanupResize,
-    stopOptimizations
+    stopOptimizations,
+    initialSetup
 
 const init = async currentVOD => {
   window._TCO.currentVOD = currentVOD
@@ -44,16 +47,25 @@ const init = async currentVOD => {
   await getSettings()
   setupAutoClaimManager()
   
-  const initialSetup = _ => {
-    const appendToParent = document.querySelector('.video-player__overlay')
-    let chatContent = document.querySelector('.chat-room__content, .video-chat__message-list-wrapper')
-    if (!chatContent && !isRealVOD() && !isInChatRoom()) {
+  const toggle = createToggle()
+  let waitingForChat = false
+
+  initialSetup = async _ => {
+    if (waitingForChat)
+      return
+    if (!isRealVOD() && !isInChatRoom())
       joinChatRoom()
-      chatContent = document.querySelector('.chat-room__content, .video-chat__message-list-wrapper')
-    }
-    if (!chatContent)
-      return false
-    chatElement = chatContent.parentNode
+
+    /* the player usually loads before the chat */
+    waitingForChat = true
+    while (toggle.isConnected && !document.querySelector(CHAT_SELECTOR))
+      await new Promise(r => setTimeout(r, 100))
+    waitingForChat = false
+    if (!toggle.isConnected || !enabled)
+      return
+
+    const appendToParent = document.querySelector('.video-player__overlay')
+    chatElement = document.querySelector(CHAT_SELECTOR).parentNode
     initialParent = chatElement.parentNode
     addClass(chatElement, 'atco-dettached')
     addClass(chatElement, 'chat-room')
@@ -70,9 +82,6 @@ const init = async currentVOD => {
 
     chatContainer = createChatContainer()
 
-    if (!isRealVOD() && !isInChatRoom())
-      joinChatRoom()
-    
     removeClass(chatContainer, 'loading')
 
     attachTo(chatElement, chatContainer)
@@ -91,19 +100,18 @@ const init = async currentVOD => {
       onDragEnd: _ => setSettings('position', styleToSettings(chatContainer.style, STYLE_ATTRS.POSITION)),
       excludedElements: chatContainer.querySelectorAll('.settings, .settings *')
     })
-    return true
   }
 
-  const toggle = createToggle()
   toggle.onclick = _ => {
-    if (!chatContainer && !initialSetup())
-      return
     enabled = !enabled
     if (enabled)
       enable()
     else
       disable()
-    attachTo(chatElement, enabled ? chatContainer : initialParent)
+    if (chatContainer)
+      attachTo(chatElement, enabled ? chatContainer : initialParent)
+    else if (enabled)
+      initialSetup()
   }
   const controls = document.querySelector('.video-player__overlay .player-controls__right-control-group')
   if (controls)
@@ -116,7 +124,7 @@ const init = async currentVOD => {
     initialSetup()
 }
 
-const cleanUp = _ => {
+const removeOverlay = _ => {
   stopOptimizations?.()
   stopOptimizations = null
   if (cleanupDrag) {
@@ -131,8 +139,6 @@ const cleanUp = _ => {
     attachTo(chatElement, initialParent)
   for (const p of document.querySelectorAll('.video-player__overlay .tco-modal, .atco-injected-style'))
     p.remove()
-  for (const p of document.querySelectorAll('#anu-chat-overlay-toggle'))
-    p.remove()
   if (appendTo) {
     appendTo.remove()
     appendTo = null
@@ -142,6 +148,25 @@ const cleanUp = _ => {
     console.log('Anu Twitch Chat Overlay cleaned up')
   }
 }
+
+const cleanUp = _ => {
+  removeOverlay()
+  for (const p of document.querySelectorAll('#anu-chat-overlay-toggle'))
+    p.remove()
+}
+
+/* after a raid or channel switch Twitch may mount the new chat while the overlay still holds the old one */
+const adoptNewChat = _ => {
+  if (!enabled || !chatContainer || [...document.querySelectorAll(CHAT_SELECTOR)].every(c => chatContainer.contains(c)))
+    return
+  chatElement.remove()
+  chatElement = null
+  removeOverlay()
+  initialSetup()
+}
+
+for (const klass of ['chat-room__content', 'video-chat__message-list-wrapper'])
+  whenElementLoaded(document.body, klass, adoptNewChat)
 
 whenElementLoaded(document.body, 'player-controls__right-control-group', async _ => {
   await getGlobalSettings()
