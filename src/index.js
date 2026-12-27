@@ -11,6 +11,7 @@ import makeResizable from './resizable'
 import { inVOD, getCurrentStream } from './current_page'
 import setupAutoClaimManager from './claim_points'
 import optimize from './optimize'
+import { setupHotkey } from './hotkeys'
 
 const enable = _ => addClass(document.body, 'anu-chat-overlay-active')
 
@@ -24,6 +25,8 @@ let enabled,
     cleanupDrag,
     cleanupResize,
     stopOptimizations
+
+setupHotkey()
 
 const init = async currentStream => {
   if (inVOD())

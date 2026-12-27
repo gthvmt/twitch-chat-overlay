@@ -11,12 +11,15 @@ import makeResizable from './resizable'
 import { getStreamFromVOD, getCurrentVOD, isRealVOD } from './current_page'
 import setupAutoClaimManager from './claim_points'
 import optimize from './optimize'
+import { setupHotkey } from './hotkeys'
 
 const CHAT_SELECTOR = '.chat-room__content, .video-chat__message-list-wrapper'
 
 const enable = _ => addClass(document.body, 'anu-chat-overlay-active')
 
 const disable = _ => removeClass(document.body, 'anu-chat-overlay-active')
+
+setupHotkey()
 
 const attachTo = (element, newParent) => {
   if (!element || !newParent)

@@ -236,6 +236,29 @@ module.exports = _ => {
                 </button>
               </div>
             </div>
+            <div class="settings-divider"></div>
+            <div class="settings-row">
+              <div class="settings-label">
+                Auto-toggle on hidden chat
+              </div>
+              <div class="settings-input-container hiddenchat-toggle">
+                <button data-b-value="true" class="tw-align-items-center tw-full-width tw-align-middle tw-border-bottom-left-radius-medium tw-border-bottom-right-radius-medium tw-border-top-left-radius-medium tw-border-top-right-radius-medium tw-core-button tw-inline-flex tw-interactive tw-justify-content-center tw-overflow-hidden tw-relative">
+                  <div class="tw-align-items-center tw-core-button-label tw-flex tw-flex-grow-0">
+                    <div data-a-target="tw-core-button-label-text" class="tw-flex-grow-0">
+                      Enabled
+                    </div>
+                  </div>
+                </button>
+                <button data-b-value="false" class="tw-align-items-center tw-full-width tw-align-middle tw-border-bottom-left-radius-medium tw-border-bottom-right-radius-medium tw-border-top-left-radius-medium tw-border-top-right-radius-medium tw-core-button tw-inline-flex tw-interactive tw-justify-content-center tw-overflow-hidden tw-relative">
+                  <div class="tw-align-items-center tw-core-button-label tw-flex tw-flex-grow-0">
+                    <div data-a-target="tw-core-button-label-text" class="tw-flex-grow-0">
+                      Disabled
+                    </div>
+                  </div>
+                </button>
+                <div class="settings-tip">Remembers per stream whether you had the overlay on while Twitch's chat was hidden (fullscreen or collapsed chat) and restores that whenever the chat is hidden; showing the chat again restores the previous state. Toggle anytime with Alt+C.</div>
+              </div>
+            </div>
           </div>
         </main>
         <div class="modal__footer chat-room">
@@ -329,6 +352,7 @@ module.exports = _ => {
         timestampButtons = panel.querySelectorAll('.timestamp-toggle button'),
         autoclaimButtons = panel.querySelectorAll('.autoclaim-toggle button'),
         emoteModeButtons = panel.querySelectorAll('.emote-mode button'),
+        hiddenChatButtons = panel.querySelectorAll('.hiddenchat-toggle button'),
         enableSelectedButton = (selected, buttons, onChange) => {
           const currentValue = selected.getAttribute('data-b-value')
           for (const b of buttons) {
@@ -351,6 +375,8 @@ module.exports = _ => {
     b.onclick = _ => enableSelectedButton(b, autoclaimButtons, onAutoclaimChange)
   for (const b of emoteModeButtons)
     b.onclick = _ => enableSelectedButton(b, emoteModeButtons, onEmoteModeChange)
+  for (const b of hiddenChatButtons)
+    b.onclick = _ => enableSelectedButton(b, hiddenChatButtons)
 
   fontFamilyPicker.onchange = onFontChange
 
@@ -365,6 +391,7 @@ module.exports = _ => {
       timestamp: currentButton('.timestamp-toggle'),
       autoclaim: currentButton('.autoclaim-toggle')
     }, STYLE_ATTRS.TOGGLES)),
+    setSettings('autoHiddenChat', currentButton('.hiddenchat-toggle'))
     setSettings('font', styleToSettings({
       'color': fontColorPicker.getColor(),
       'text-shadow': fontOutlineColorPicker.getColor(),
@@ -391,6 +418,7 @@ module.exports = _ => {
     enableSelectedButton(panel.querySelector(`.timestamp-toggle button[data-b-value="${ settingsToStyle(settings.toggles, STYLE_ATTRS.TOGGLES).timestamp }"]`), timestampButtons)
     enableSelectedButton(panel.querySelector(`.autoclaim-toggle button[data-b-value="${ settingsToStyle(settings.toggles, STYLE_ATTRS.TOGGLES).autoclaim }"]`), autoclaimButtons)
     enableSelectedButton(panel.querySelector(`.emote-mode button[data-b-value="${ settings.animatedEmotes }"]`), emoteModeButtons)
+    enableSelectedButton(panel.querySelector(`.hiddenchat-toggle button[data-b-value="${ settings.autoHiddenChat === 'true' }"]`), hiddenChatButtons)
     fontFamilyPicker.value = fontSettings['font-family']
     fontSizePicker.value = parseFloat(fontSettings['font-size'])
     fontColorPicker.setColor(fontSettings['color'])
