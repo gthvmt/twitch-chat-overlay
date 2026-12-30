@@ -39,7 +39,7 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "{221fdff2-37b9-44fd-a6de-93d38ca9cba1}",
-      "strict_min_version": "58.0"
+      "strict_min_version": "79.0"
     }
   }
 }

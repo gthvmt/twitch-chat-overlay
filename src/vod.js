@@ -1,15 +1,15 @@
-require('./tco')
-const { addClass, removeClass } = require('./class_utils')
-const { isInChatRoom, joinChatRoom } = require('./chat_room')
-const createChatContainer = require('./chat_container')
-const createToggle = require('./toggle')
-const { attachBaseStyle, STYLE_ATTRS, applyBackground, applyFont, applyToggles, settingsToStyle, styleToSettings } = require('./frame_style')
-const { whenElementLoaded, whenUrlChanged } = require('./observer')
-const { getSettings, setSettings, getGlobalSettings } = require('./settings')
-const makeDraggable = require('./draggable')
-const makeResizable = require('./resizable')
-const { getStreamFromVOD, getCurrentVOD, isRealVOD } = require('./current_page')
-const setupAutoClaimManager = require('./claim_points')
+import './tco'
+import { addClass, removeClass } from './class_utils'
+import { isInChatRoom, joinChatRoom } from './chat_room'
+import createChatContainer from './chat_container'
+import createToggle from './toggle'
+import { attachBaseStyle, STYLE_ATTRS, applyBackground, applyFont, applyToggles, settingsToStyle, styleToSettings } from './frame_style'
+import { whenElementLoaded, whenUrlChanged } from './observer'
+import { getSettings, setSettings, getGlobalSettings } from './settings'
+import makeDraggable from './draggable'
+import makeResizable from './resizable'
+import { getStreamFromVOD, getCurrentVOD, isRealVOD } from './current_page'
+import setupAutoClaimManager from './claim_points'
 
 const enable = _ => addClass(document.body, 'anu-chat-overlay-active')
 

@@ -1,5 +1,4 @@
-const iro = require('@jaames/iro').default
-require('iro-transparency-plugin').default
+const iro = require('@jaames/iro')
 
 module.exports = (element, onChange) => {
   const colorPicker = new iro.ColorPicker(element, {

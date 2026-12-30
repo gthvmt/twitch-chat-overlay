@@ -1,0 +1,22 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 0,
+  "workspaces": {
+    "": {
+      "name": "twitch_chat_overlay",
+      "dependencies": {
+        "@jaames/iro": "^5.1.5",
+        "micromodal": "^0.4.6",
+      },
+    },
+  },
+  "packages": {
+    "@irojs/iro-core": ["@irojs/iro-core@1.0.0", "", {}, "sha512-7vup43KLDtLuurfVXmhFnnNxtDVQ5JvjQglo5yZDM5DcHwSF3XeEjyeerM5nE6Me1QmAoKRGNDz4QVhzQI1OBw=="],
+
+    "@jaames/iro": ["@jaames/iro@5.1.5", "", { "dependencies": { "@irojs/iro-core": "^1.0.0", "preact": "^10.0.0" } }, "sha512-mV9rofbS2sClVbWFRI0wf4EE9QGGK1Fo5Vj7sQNJQNYHOhDzfByYI1RP5XSJsdm/ZBlJFJqiWXhiAFLyb2AODg=="],
+
+    "micromodal": ["micromodal@0.4.6", "", {}, "sha512-2VDso2a22jWPpqwuWT/4RomVpoU3Bl9qF9D01xzwlNp5UVsImeA0gY4nSpF44vqcQtQOtkiMUV9EZkAJSRxBsg=="],
+
+    "preact": ["preact@10.4.0", "", {}, "sha512-34iqY2qPWKAmsi+tNNwYCstta93P+zF1f4DLtsOUPh32uYImNzJY7h7EymCva+6RoJL01v3W3phSRD8jE0sFLg=="],
+  }
+}

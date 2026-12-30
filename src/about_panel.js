@@ -1,4 +1,4 @@
-const MicroModal = require('micromodal').default
+const MicroModal = require('micromodal')
 const { ISSUES_TRACKER_LINK, VERSION } = require('./settings')
 const { peepoLove, peepoWeird } = require('./images')
 

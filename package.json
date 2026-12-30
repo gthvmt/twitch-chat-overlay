@@ -4,10 +4,7 @@
   "description": "Anu Twitch Chat Overlay",
   "main": "app.js",
   "scripts": {
-    "package:chrome": "shx rm -rf dist/chrome && shx cp -rf src/chrome dist/chrome && shx cp -rf src/options.html dist/chrome/options.html && shx cp -rf src/assets dist/chrome/assets && shx cp dist/*.js dist/chrome && cd dist/chrome && 7z a -r ./twitch_chat_overlay.zip",
-    "package:firefox": "shx rm -rf dist/firefox && shx cp -rf src/firefox dist/firefox && shx cp -rf src/options.html dist/firefox/options.html && shx cp -rf src/assets dist/firefox/assets && shx cp dist/*.js dist/firefox && cd dist/firefox && 7z a -r ./twitch_chat_overlay.zip",
-    "build": "webpack",
-    "build:all": "npm run build && npm run package:chrome && npm run package:firefox"
+    "build": "bun build.js"
   },
   "repository": {
     "type": "git",
@@ -27,18 +24,8 @@
     "url": "https://github.com/akhanubis/anu_twitch_chat_overlay/issues"
   },
   "homepage": "https://github.com/akhanubis/anu_twitch_chat_overlay#readme",
-  "devDependencies": {
-    "@babel/cli": "^7.8.4",
-    "@babel/core": "^7.9.0",
-    "@babel/preset-env": "^7.9.5",
-    "shx": "^0.3.2",
-    "webpack": "^5.109.2",
-    "webpack-cli": "^7.2.2"
-  },
   "dependencies": {
     "@jaames/iro": "^5.1.5",
-    "babel-loader": "^8.1.0",
-    "iro-transparency-plugin": "^1.0.2",
     "micromodal": "^0.4.6"
   }
 }

@@ -1,5 +1,5 @@
-require('./tco')
-const { getGlobalSettings, setGlobalSettings } = require('./settings')
+import './tco'
+import { getGlobalSettings, setGlobalSettings } from './settings'
 
 const init = async _ => {
   await getGlobalSettings()
