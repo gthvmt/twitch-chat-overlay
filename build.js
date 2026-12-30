@@ -3,7 +3,7 @@ import { $ } from 'bun'
 
 /* entrypoints must be ES modules: bun wraps CommonJS ones but never runs them in iife output */
 const { outputs } = await Bun.build({
-  entrypoints: ['src/index.js', 'src/vod.js', 'src/options.js'],
+  entrypoints: ['src/content.js', 'src/options.js'],
   target: 'browser',
   format: 'iife', /* content scripts can't be ES modules */
   minify: true

@@ -23,8 +23,7 @@
       "assets/microtip.css"
     ],
     "js": [
-      "index.js",
-      "vod.js"
+      "content.js"
     ]
   }],
   "options_ui": {
