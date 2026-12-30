@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun test
+
+      - name: Stamp version
+        run: |
+          version="$(jq -r .version src/chrome/manifest.json).$GITHUB_RUN_NUMBER"
+          for manifest in src/{chrome,firefox}/manifest.json; do
+            jq --arg v "$version" '.version = $v | .version_name = $v' "$manifest" > tmp.json
+            mv tmp.json "$manifest"
+          done
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - run: bun run build
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for browser in chrome firefox; do
+            mv "dist/$browser/twitch_chat_overlay.zip" "twitch_chat_overlay-$browser.zip"
+          done
+          gh release create "$VERSION" twitch_chat_overlay-{chrome,firefox}.zip \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$VERSION" \
+            --notes "[How to install]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY#install)" \
+            --generate-notes
